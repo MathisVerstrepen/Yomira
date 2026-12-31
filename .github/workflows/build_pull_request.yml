@@ -97,9 +97,6 @@ jobs:
   build:
     name: Build app
     runs-on: 'ubuntu-24.04'
-    env:
-      # R8 dominates this job; the runner has 16 GB of RAM.
-      BUILD_JVMARGS: '-Xmx8g -XX:+UseParallelGC -Dfile.encoding=UTF-8'
 
     steps:
       - name: Clone repo
@@ -121,11 +118,11 @@ jobs:
 
       - name: Build app
         if: github.repository == github.event.pull_request.head.repo.full_name
-        run: ./gradlew "-Dorg.gradle.jvmargs=$BUILD_JVMARGS" "-Pkotlin.daemon.jvmargs=-Xmx4g" assemblePreview -Pinclude-telemetry -Penable-updater
+        run: ./gradlew assemblePreview -Pinclude-telemetry -Penable-updater
 
       - name: Build app
         if: github.repository != github.event.pull_request.head.repo.full_name
-        run: ./gradlew "-Dorg.gradle.jvmargs=$BUILD_JVMARGS" "-Pkotlin.daemon.jvmargs=-Xmx4g" assemblePreview
+        run: ./gradlew assemblePreview
 
       - name: Sign APK
         if: github.repository == github.event.pull_request.head.repo.full_name
