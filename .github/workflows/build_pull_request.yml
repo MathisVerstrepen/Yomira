@@ -26,8 +26,9 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build app
+  # The jobs are independent and run in parallel.
+  checks:
+    name: Check format and migrations
     runs-on: 'ubuntu-24.04'
 
     steps:
@@ -50,31 +51,81 @@ jobs:
 
       - name: Set up gradle
         uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6
+        with:
+          # Cache entries written by a pull request are only visible to that pull request.
+          cache-read-only: false
 
       - name: Check code format
         run: ./gradlew spotlessCheck
 
-      - name: Build app
-        if: github.repository == github.event.pull_request.head.repo.full_name
-        run: ./gradlew assemblePreview -Pinclude-telemetry -Penable-updater
+      - name: Verify SQLDelight migrations
+        run: ./gradlew verifySqlDelightMigration
 
-      - name: Build app
-        if: github.repository != github.event.pull_request.head.repo.full_name
-        run: ./gradlew assemblePreview
+  test:
+    name: Run unit tests
+    runs-on: 'ubuntu-24.04'
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up gradle
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6
+        with:
+          # Cache entries written by a pull request are only visible to that pull request.
+          cache-read-only: false
 
       - name: Run unit tests
         id: unit_tests
         run: ./gradlew testReleaseUnitTest
 
-      - name: Verify SQLDelight migrations
-        run: ./gradlew verifySqlDelightMigration
-
       - name: Upload test report
-        if: steps.unit_tests.outcome == 'failure'
+        if: failure() && steps.unit_tests.outcome == 'failure'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: test-report-${{ github.sha }}
           path: app/build/reports/tests/testReleaseUnitTest
+
+  build:
+    name: Build app
+    runs-on: 'ubuntu-24.04'
+    env:
+      # R8 dominates this job; the runner has 16 GB of RAM.
+      BUILD_JVMARGS: '-Xmx8g -XX:+UseParallelGC -Dfile.encoding=UTF-8'
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up gradle
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6
+        with:
+          # Cache entries written by a pull request are only visible to that pull request.
+          cache-read-only: false
+
+      - name: Build app
+        if: github.repository == github.event.pull_request.head.repo.full_name
+        run: ./gradlew "-Dorg.gradle.jvmargs=$BUILD_JVMARGS" "-Pkotlin.daemon.jvmargs=-Xmx4g" assemblePreview -Pinclude-telemetry -Penable-updater
+
+      - name: Build app
+        if: github.repository != github.event.pull_request.head.repo.full_name
+        run: ./gradlew "-Dorg.gradle.jvmargs=$BUILD_JVMARGS" "-Pkotlin.daemon.jvmargs=-Xmx4g" assemblePreview
 
       - name: Sign APK
         if: github.repository == github.event.pull_request.head.repo.full_name
