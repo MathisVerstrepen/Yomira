@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.data.suwayomi.toLibraryItem
 import eu.kanade.tachiyomi.data.suwayomi.updateLibraryOnServer
 import eu.kanade.tachiyomi.data.suwayomi.updateRunning
 import eu.kanade.tachiyomi.data.track.Tracker
+import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.library.LibrarySettingsController
 import eu.kanade.tachiyomi.ui.library.LibraryTab
@@ -280,7 +281,7 @@ internal fun SuwayomiLibraryTab() {
                     onRefresh = {
                         updateLibrary(false)
                         true
-                    }, onGlobalSearchClicked = { scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse()) } },
+                    }, onGlobalSearchClicked = { navigator.push(GlobalSearchScreen(search.orEmpty())) },
                     getItemCountForCategory = { members(it).size.takeIf { showCount } }, getDisplayMode = { display },
                     getColumnsForOrientation = { if (it) landscape else portrait },
                     getItemsForCategory = { category -> members(category).map { it.toLibraryItem(session.id, downloadBadge, unreadBadge, languageBadge, languageIcon, sourceBadge) } },
