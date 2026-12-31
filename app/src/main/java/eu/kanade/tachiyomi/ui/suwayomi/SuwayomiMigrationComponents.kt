@@ -58,9 +58,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +77,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import eu.kanade.tachiyomi.data.suwayomi.MigrationChapterMatch
 import eu.kanade.tachiyomi.data.suwayomi.MigrationMatchKind
 import eu.kanade.tachiyomi.data.suwayomi.ServerManga
@@ -177,12 +183,14 @@ internal fun MigrationProviderHeading(source: ServerSource, enabled: Boolean, on
     }
 }
 
+/** The source's own icon; its initial stands in until that icon is loaded, or when there is none. */
 @Composable
 internal fun MigrationProviderIcon(sessionId: String, source: ServerSource, modifier: Modifier = Modifier) {
-    Surface(modifier.clearAndSetSemantics {}, shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+    var loaded by remember(sessionId, source.iconUrl) { mutableStateOf(false) }
+    Surface(modifier.clearAndSetSemantics {}, shape = RoundedCornerShape(6.dp), color = if (loaded) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer) {
         Box(contentAlignment = Alignment.Center) {
-            Text(source.name.take(1).uppercase(Locale.ROOT), style = MaterialTheme.typography.labelSmall)
-            if (source.iconUrl.isNotBlank()) AsyncImage(SuwayomiImages.url(sessionId, source.iconUrl), null, Modifier.fillMaxSize().padding(2.dp))
+            if (!loaded) Text(source.name.take(1).uppercase(Locale.ROOT), style = MaterialTheme.typography.labelSmall)
+            if (source.iconUrl.isNotBlank()) AsyncImage(SuwayomiImages.url(sessionId, source.iconUrl), null, Modifier.fillMaxSize(), onState = { loaded = it is AsyncImagePainter.State.Success })
         }
     }
 }

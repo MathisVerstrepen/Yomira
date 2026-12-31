@@ -743,4 +743,17 @@
     <string name="suwayomi_phone_server_hint">Manage server copies separately.</string>
     <string name="suwayomi_phone_action_error">Couldn’t complete this action. Try again.</string>
     <string name="suwayomi_phone_remove">Remove</string>
+    <!-- KMK Suwayomi search grouped by title -->
+    <string name="suwayomi_search_hint">Search for a title in all your sources.</string>
+    <string name="suwayomi_search_empty_hint">Try a shorter title or another spelling.</string>
+    <string name="suwayomi_search_progress">%1$d of %2$d sources searched</string>
+    <string name="suwayomi_search_progress_titles">%1$s so far, %2$d of %3$d sources searched</string>
+    <string name="suwayomi_search_summary">%1$s in %2$s</string>
+    <string name="suwayomi_search_more_titles">Show more titles (%1$d)</string>
+    <string name="suwayomi_search_pending">Searching %1$s</string>
+    <string name="suwayomi_search_failed">%1$s could not be searched</string>
+    <string name="suwayomi_search_all_sources">All sources</string>
+    <string name="suwayomi_search_show_sources">Show sources</string>
+    <string name="suwayomi_search_hide_sources">Hide sources</string>
+    <string name="suwayomi_search_retry_count">Retry chapter count</string>
 </resources>
