@@ -16,6 +16,8 @@ Yomira connects to one active Suwayomi server/account. Browse and fetch new chap
 
 Source browsing and search follow WebUI's saved language and enabled-source restrictions. Extensions and source preferences are shared server configuration.
 
+Global search lists each title once, with every source that carries it and its chapter count. Titles are grouped only when their names match apart from case, spacing, or punctuation, so a translated or alternative name stays separate. Expand **All sources** below the results to open the search in one source.
+
 ## Connect to a server
 
 1. Set up Suwayomi-Server and install/configure its source extensions. Configure the languages and providers you want to browse in the server WebUI.
