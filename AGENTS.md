@@ -192,7 +192,7 @@ Gradle `-P` flags (`buildSrc/src/main/kotlin/mihon/buildlogic/BuildConfig.kt`):
 ```
 
 **Workflows** (`.github/workflows/`):
-- `build_pull_request.yml` – PR validation: dependency review → wrapper validation → `spotlessCheck` → `assemblePreview` → `testReleaseUnitTest` → APK signing (authorized forks)
+- `build_pull_request.yml` – PR validation in three parallel jobs: dependency review, wrapper validation, `spotlessCheck` and SQLDelight migrations; `testReleaseUnitTest`; `assemblePreview` and APK signing (authorized forks)
 - `build_push.yml` – push to `master`: full build + signing
 - `build_release.yml` – release builds from `v*` tags
 - `build_preview.yml` – manual preview builder
