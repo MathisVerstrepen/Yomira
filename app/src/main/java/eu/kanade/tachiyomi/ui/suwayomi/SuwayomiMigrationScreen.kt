@@ -72,7 +72,7 @@ class SuwayomiMigrationScreen(
         val state by model.state.collectAsState()
         val counts by model.chapterCounts.state.collectAsState()
         val latestState by rememberUpdatedState(state)
-        val incognito by remember { Injekt.get<BasePreferences>().incognitoMode() }.collectAsState()
+        val incognito by remember { Injekt.get<BasePreferences>().incognitoMode }.collectAsState()
         val focus = LocalFocusManager.current
         val preview = state.preview
         val keyboardVisible = WindowInsets.isImeVisible

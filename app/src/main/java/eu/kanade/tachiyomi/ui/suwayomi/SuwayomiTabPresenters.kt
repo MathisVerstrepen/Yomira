@@ -33,14 +33,14 @@ internal fun SuwayomiMoreTab() {
     val base = remember { Injekt.get<BasePreferences>() }
     val prefs = remember { Injekt.get<LibraryPreferences>() }
     val ui = remember { Injekt.get<eu.kanade.domain.ui.UiPreferences>() }
-    val showUpdates by ui.showNavUpdates().collectAsState()
-    val showHistory by ui.showNavHistory().collectAsState()
+    val showUpdates by ui.showNavUpdates.collectAsState()
+    val showHistory by ui.showNavHistory.collectAsState()
     val scope = rememberCoroutineScope()
     val queue = eu.kanade.tachiyomi.ui.more.MoreTab.rememberScreenModel(tag = "server-more-${session.id}") { SuwayomiDownloadsModel(session.id) }
     val downloads by queue.state.collectAsState()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { queue.load() }
-    val incognito by base.incognitoMode().collectAsState()
-    val downloaded by prefs.filterDownloaded().collectAsState()
+    val incognito by base.incognitoMode.collectAsState()
+    val downloaded by prefs.filterDownloaded.collectAsState()
     MoreScreen(
         downloadQueueStateProvider = {
             val count = downloads.downloads?.queue?.size ?: 0
@@ -51,8 +51,8 @@ internal fun SuwayomiMoreTab() {
             }
         },
         downloadedOnly = downloaded == TriState.ENABLED_IS,
-        onDownloadedOnlyChange = { prefs.filterDownloaded().set(if (it) TriState.ENABLED_IS else TriState.DISABLED) },
-        incognitoMode = incognito, onIncognitoModeChange = { base.incognitoMode().set(it) },
+        onDownloadedOnlyChange = { prefs.filterDownloaded.set(if (it) TriState.ENABLED_IS else TriState.DISABLED) },
+        incognitoMode = incognito, onIncognitoModeChange = { base.incognitoMode.set(it) },
         showNavUpdates = showUpdates, showNavHistory = showHistory,
         onClickDownloadQueue = { navigator.push(eu.kanade.tachiyomi.ui.download.DownloadQueueScreen) },
         onClickCategories = { navigator.push(eu.kanade.tachiyomi.ui.category.CategoryScreen(serverSessionId = session.id)) },

@@ -109,7 +109,7 @@ The app uses **one active server/account connection**. Available operations depe
 
 ## Build, contribute, or get help
 
-- **Build from source:** JDK 21 and Android SDK 36. Follow the [build and test guide](./docs/DEVELOPMENT.md).
+- **Build from source:** JDK 21 and Android SDK 37.2. Follow the [build and test guide](./docs/DEVELOPMENT.md).
 - **Report a bug:** use [Yomira's issue tracker](https://github.com/MathisVerstrepen/Yomira/issues) with app/server versions, Android version, and reproduction steps. Redact credentials and private data.
 - **Contribute:** read [CONTRIBUTING.md](./CONTRIBUTING.md) and [AGENTS.md](./AGENTS.md).
 - **Privacy and upgrades:** [Privacy](./docs/PRIVACY.md) · [Branding and compatibility](./docs/BRANDING.md).

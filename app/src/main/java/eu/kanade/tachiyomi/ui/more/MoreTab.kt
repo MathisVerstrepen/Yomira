@@ -112,7 +112,9 @@ data object MoreTab : Tab {
         // AM (DISCORD) -->
         LaunchedEffect(Unit) {
             with(DiscordRPCService) {
-                discordScope.launchIO { setScreen(context, DiscordScreen.MORE) }
+                // KMK -->
+                requestScreen(context, DiscordScreen.MORE)
+                // KMK <--
             }
         }
         // <-- AM (DISCORD)
@@ -127,12 +129,12 @@ private class MoreScreenModel(
     // SY <--
 ) : ScreenModel {
 
-    var downloadedOnly by preferences.downloadedOnly().asState(screenModelScope)
-    var incognitoMode by preferences.incognitoMode().asState(screenModelScope)
+    var downloadedOnly by preferences.downloadedOnly.asState(screenModelScope)
+    var incognitoMode by preferences.incognitoMode.asState(screenModelScope)
 
     // SY -->
-    val showNavUpdates by uiPreferences.showNavUpdates().asState(screenModelScope)
-    val showNavHistory by uiPreferences.showNavHistory().asState(screenModelScope)
+    val showNavUpdates by uiPreferences.showNavUpdates.asState(screenModelScope)
+    val showNavHistory by uiPreferences.showNavHistory.asState(screenModelScope)
     // SY <--
 
     private var _downloadQueueState: MutableStateFlow<DownloadQueueState> = MutableStateFlow(DownloadQueueState.Stopped)

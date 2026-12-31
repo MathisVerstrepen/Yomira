@@ -38,7 +38,6 @@ import eu.kanade.presentation.components.TabbedDialogPaddings
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.library.LibrarySettingsController
-import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.map
@@ -126,9 +125,9 @@ private fun ColumnScope.FilterPage(
     screenModel: /* KMK --> */ LibrarySettingsController /* KMK <-- */,
     categories: List<Category>,
 ) {
-    val filterDownloaded by screenModel.libraryPreferences.filterDownloaded().collectAsState()
-    val downloadedOnly by screenModel.preferences.downloadedOnly().collectAsState()
-    val autoUpdateMangaRestrictions by screenModel.libraryPreferences.autoUpdateMangaRestrictions().collectAsState()
+    val filterDownloaded by screenModel.libraryPreferences.filterDownloaded.collectAsState()
+    val downloadedOnly by screenModel.preferences.downloadedOnly.collectAsState()
+    val autoUpdateMangaRestrictions by screenModel.libraryPreferences.autoUpdateMangaRestrictions.collectAsState()
 
     TriStateItem(
         label = stringResource(MR.strings.label_downloaded),
@@ -140,33 +139,35 @@ private fun ColumnScope.FilterPage(
         enabled = !downloadedOnly,
         onClick = { screenModel.toggleFilter(LibraryPreferences::filterDownloaded) },
     )
-    val filterUnread by screenModel.libraryPreferences.filterUnread().collectAsState()
+    val filterUnread by screenModel.libraryPreferences.filterUnread.collectAsState()
     TriStateItem(
         label = stringResource(MR.strings.action_filter_unread),
         state = filterUnread,
         onClick = { screenModel.toggleFilter(LibraryPreferences::filterUnread) },
     )
-    val filterStarted by screenModel.libraryPreferences.filterStarted().collectAsState()
+    val filterStarted by screenModel.libraryPreferences.filterStarted.collectAsState()
     TriStateItem(
         label = stringResource(MR.strings.label_started),
         state = filterStarted,
         onClick = { screenModel.toggleFilter(LibraryPreferences::filterStarted) },
     )
-    val filterBookmarked by screenModel.libraryPreferences.filterBookmarked().collectAsState()
+    val filterBookmarked by screenModel.libraryPreferences.filterBookmarked.collectAsState()
     TriStateItem(
         label = stringResource(MR.strings.action_filter_bookmarked),
         state = filterBookmarked,
         onClick = { screenModel.toggleFilter(LibraryPreferences::filterBookmarked) },
     )
-    val filterCompleted by screenModel.libraryPreferences.filterCompleted().collectAsState()
+    val filterCompleted by screenModel.libraryPreferences.filterCompleted.collectAsState()
     TriStateItem(
         label = stringResource(MR.strings.completed),
         state = filterCompleted,
         onClick = { screenModel.toggleFilter(LibraryPreferences::filterCompleted) },
     )
-    // TODO: re-enable when custom intervals are ready for stable
-    if (/* KMK --> */ !screenModel.serverBacked && /* KMK <-- */ (!isReleaseBuildType) && LibraryPreferences.MANGA_OUTSIDE_RELEASE_PERIOD in autoUpdateMangaRestrictions) {
-        val filterIntervalCustom by screenModel.libraryPreferences.filterIntervalCustom().collectAsState()
+    // KMK -->
+    // Custom intervals are enabled for all build types (no `isReleaseBuildType` gate), except in server mode
+    if (!screenModel.serverBacked && LibraryPreferences.MANGA_OUTSIDE_RELEASE_PERIOD in autoUpdateMangaRestrictions) {
+        // KMK <--
+        val filterIntervalCustom by screenModel.libraryPreferences.filterIntervalCustom.collectAsState()
         TriStateItem(
             label = stringResource(MR.strings.action_filter_interval_custom),
             state = filterIntervalCustom,
@@ -177,7 +178,7 @@ private fun ColumnScope.FilterPage(
     if (!screenModel.serverBacked) {
         // KMK <--
         // SY -->
-        val filterLewd by screenModel.libraryPreferences.filterLewd().collectAsState()
+        val filterLewd by screenModel.libraryPreferences.filterLewd.collectAsState()
         TriStateItem(
             label = stringResource(SYMR.strings.lewd),
             state = filterLewd,
@@ -231,7 +232,7 @@ private fun ColumnScope.SortPage(
 ) {
     val trackers by screenModel.trackersFlow.collectAsState()
     // SY -->
-    val globalSortMode by screenModel.libraryPreferences.sortingMode().collectAsState()
+    val globalSortMode by screenModel.libraryPreferences.sortingMode.collectAsState()
     val sortingMode = if (screenModel.grouping == LibraryGroup.BY_DEFAULT) {
         category.sort.type
     } else {
@@ -243,9 +244,9 @@ private fun ColumnScope.SortPage(
         !globalSortMode.isAscending
     }
     val hasSortTags by remember {
-        screenModel.libraryPreferences.sortTagsForLibrary().changes()
+        screenModel.libraryPreferences.sortTagsForLibrary.changes()
             .map { it.isNotEmpty() }
-    }.collectAsState(initial = screenModel.libraryPreferences.sortTagsForLibrary().get().isNotEmpty())
+    }.collectAsState(initial = screenModel.libraryPreferences.sortTagsForLibrary.get().isNotEmpty())
     // SY <--
 
     val options = remember(trackers.isEmpty()/* SY --> */, hasSortTags/* SY <-- */) {
@@ -330,7 +331,7 @@ private val displayModes = listOf(
 private fun ColumnScope.DisplayPage(
     screenModel: /* KMK --> */ LibrarySettingsController /* KMK <-- */,
 ) {
-    val displayMode by screenModel.libraryPreferences.displayMode().collectAsState()
+    val displayMode by screenModel.libraryPreferences.displayMode.collectAsState()
     SettingsChipRow(MR.strings.action_display_mode) {
         displayModes.map { (titleRes, mode) ->
             FilterChip(
@@ -345,9 +346,9 @@ private fun ColumnScope.DisplayPage(
         val configuration = LocalConfiguration.current
         val columnPreference = remember {
             if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                screenModel.libraryPreferences.landscapeColumns()
+                screenModel.libraryPreferences.landscapeColumns
             } else {
-                screenModel.libraryPreferences.portraitColumns()
+                screenModel.libraryPreferences.portraitColumns
             }
         }
 
@@ -369,58 +370,58 @@ private fun ColumnScope.DisplayPage(
     HeadingItem(MR.strings.overlay_header)
     CheckboxItem(
         label = stringResource(MR.strings.action_display_download_badge),
-        pref = screenModel.libraryPreferences.downloadBadge(),
+        pref = screenModel.libraryPreferences.downloadBadge,
     )
     CheckboxItem(
         label = stringResource(MR.strings.action_display_unread_badge),
-        pref = screenModel.libraryPreferences.unreadBadge(),
+        pref = screenModel.libraryPreferences.unreadBadge,
     )
     // KMK -->
     if (!screenModel.serverBacked) {
         // KMK <--
         CheckboxItem(
             label = stringResource(MR.strings.action_display_local_badge),
-            pref = screenModel.libraryPreferences.localBadge(),
+            pref = screenModel.libraryPreferences.localBadge,
         )
         // KMK -->
     }
     // KMK <--
     CheckboxItem(
         label = stringResource(MR.strings.action_display_language_badge),
-        pref = screenModel.libraryPreferences.languageBadge(),
+        pref = screenModel.libraryPreferences.languageBadge,
     )
     // KMK -->
-    val showLang by screenModel.libraryPreferences.languageBadge().collectAsState()
+    val showLang by screenModel.libraryPreferences.languageBadge.collectAsState()
     if (showLang) {
         CheckboxItem(
             label = stringResource(KMR.strings.action_display_language_icon),
-            pref = screenModel.libraryPreferences.useLangIcon(),
+            pref = screenModel.libraryPreferences.useLangIcon,
         )
     }
     CheckboxItem(
         label = stringResource(KMR.strings.action_display_source_badge),
-        pref = screenModel.libraryPreferences.sourceBadge(),
+        pref = screenModel.libraryPreferences.sourceBadge,
     )
     // KMK <--
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_continue_reading_button),
-        pref = screenModel.libraryPreferences.showContinueReadingButton(),
+        pref = screenModel.libraryPreferences.showContinueReadingButton,
     )
 
     HeadingItem(MR.strings.tabs_header)
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_tabs),
-        pref = screenModel.libraryPreferences.categoryTabs(),
+        pref = screenModel.libraryPreferences.categoryTabs,
     )
     // KMK -->
     CheckboxItem(
         label = stringResource(KMR.strings.action_show_hidden_categories),
-        pref = screenModel.libraryPreferences.showHiddenCategories(),
+        pref = screenModel.libraryPreferences.showHiddenCategories,
     )
     // KMK <--
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_number_of_items),
-        pref = screenModel.libraryPreferences.categoryNumberOfItems(),
+        pref = screenModel.libraryPreferences.categoryNumberOfItems,
     )
 }
 
@@ -487,10 +488,10 @@ private fun CategoriesFilter(
     libraryPreferences: LibraryPreferences,
     categories: List<Category>,
 ) {
-    val filterCategories by libraryPreferences.filterCategories().collectAsState()
+    val filterCategories by libraryPreferences.filterCategories.collectAsState()
 
-    val filterCategoriesInclude = libraryPreferences.filterCategoriesInclude()
-    val filterCategoriesExclude = libraryPreferences.filterCategoriesExclude()
+    val filterCategoriesInclude = libraryPreferences.filterCategoriesInclude
+    val filterCategoriesExclude = libraryPreferences.filterCategoriesExclude
     val included by filterCategoriesInclude.collectAsState()
     val excluded by filterCategoriesExclude.collectAsState()
 
@@ -514,7 +515,7 @@ private fun CategoriesFilter(
 
     Row(
         modifier = Modifier
-            .clickable(onClick = { libraryPreferences.filterCategories().toggle() })
+            .clickable(onClick = { libraryPreferences.filterCategories.toggle() })
             .fillMaxWidth()
             .padding(horizontal = SettingsItemsPaddings.Horizontal),
         verticalAlignment = Alignment.CenterVertically,

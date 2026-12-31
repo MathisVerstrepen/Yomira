@@ -292,12 +292,12 @@ internal class SuwayomiSourceScreen(private val sessionId: String, private val s
         val nativeSource = remember(source) { StubSource(source.id, source.lang, source.name) }
         val prefs = remember { Injekt.get<LibraryPreferences>() }
         val sourcePrefs = remember { Injekt.get<SourcePreferences>() }
-        val display by sourcePrefs.sourceDisplayMode().collectAsState()
-        val portrait by prefs.portraitColumns().collectAsState()
-        val landscape by prefs.landscapeColumns().collectAsState()
+        val display by sourcePrefs.sourceDisplayMode.collectAsState()
+        val portrait by prefs.portraitColumns.collectAsState()
+        val landscape by prefs.landscapeColumns.collectAsState()
         val columns = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) landscape else portrait
         val base = remember { Injekt.get<BasePreferences>() }
-        val incognito by base.incognitoMode().collectAsState()
+        val incognito by base.incognitoMode.collectAsState()
         var query by remember { mutableStateOf<String?>(initialQuery) }
         var type by remember {
             mutableStateOf(
@@ -343,9 +343,9 @@ internal class SuwayomiSourceScreen(private val sessionId: String, private val s
                         onSearch = {
                             type = "SEARCH"
                             model.search(it, type)
-                        }, displayMode = display, onDisplayModeChange = { sourcePrefs.sourceDisplayMode().set(it) },
+                        }, displayMode = display, onDisplayModeChange = { sourcePrefs.sourceDisplayMode.set(it) },
                         navigateUp = { navigator.pop() }, onWebViewClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Injekt.get<SuwayomiBackend>().requireSession(sessionId).baseUrl))) },
-                        onHelpClick = { navigator.push(SuwayomiCompatibilityScreen()) }, onToggleIncognito = { base.incognitoMode().set(!incognito) },
+                        onHelpClick = { navigator.push(SuwayomiCompatibilityScreen()) }, onToggleIncognito = { base.incognitoMode.set(!incognito) },
                         onSettingsClick = { navigator.push(SuwayomiSourcePreferencesScreen(sessionId, source.id, source.name, source.lang)) }, scrollBehavior = behavior,
                         toggleSelectionMode = {
                             selectionMode = true

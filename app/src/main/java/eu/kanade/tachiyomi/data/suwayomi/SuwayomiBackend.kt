@@ -541,7 +541,7 @@ class SuwayomiSession internal constructor(
         )
     }
 
-    private fun incognito(): Boolean = uy.kohesive.injekt.Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode().get()
+    private fun incognito(): Boolean = uy.kohesive.injekt.Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode.get()
 
     private fun matches(chapter: ServerChapter, patch: ChapterPatch): Boolean =
         (patch.isRead == null || patch.isRead == chapter.user.isRead) &&

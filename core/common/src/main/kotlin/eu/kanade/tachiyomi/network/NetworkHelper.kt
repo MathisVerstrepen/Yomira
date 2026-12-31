@@ -2,8 +2,10 @@ package eu.kanade.tachiyomi.network
 
 import android.content.Context
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
+import eu.kanade.tachiyomi.network.interceptor.MangaDexUserAgentInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
+import eu.kanade.tachiyomi.network.interceptor.isAndroidChrome
 import exh.log.EHLogLevel
 import logcat.LogPriority
 import okhttp3.Cache
@@ -50,18 +52,29 @@ import kotlin.random.Random
                 ),
             )
             .addInterceptor(UncaughtExceptionInterceptor())
-            .addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider))
+            // KMK -->
+            .addUserAgentInterceptors(::defaultUserAgentProvider)
+        // KMK <--
+
+        // KMK -->
+        builder.addNetworkInterceptor(WebViewProxy.okHttpAddressRecorder)
+        // KMK <--
 
         // KMK -->
         if (EHLogLevel.isExtraLogging()) {
             // KMK <--
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.HEADERS
+                // KMK -->
+                // These carry the Discord and tracker login tokens, Kavita sends its API key in the URL
+                redactHeader("Authorization")
+                redactQueryParams("access_token", "api_key", "apiKey")
+                // KMK <--
             }
             builder.addNetworkInterceptor(httpLoggingInterceptor)
         }
 
-        when (preferences.dohProvider().get()) {
+        when (preferences.dohProvider.get()) {
             PREF_DOH_CLOUDFLARE -> builder.dohCloudflare()
             PREF_DOH_GOOGLE -> builder.dohGoogle()
             PREF_DOH_ADGUARD -> builder.dohAdGuard()
@@ -81,7 +94,14 @@ import kotlin.random.Random
     /* SY --> */ open /* SY <-- */ val client /* KMK --> */ by lazy /* KMK <-- */ {
         clientBuilder()
             .addInterceptor(
-                CloudflareInterceptor(context, cookieJar, ::defaultUserAgentProvider),
+                CloudflareInterceptor(
+                    context,
+                    cookieJar,
+                    ::defaultUserAgentProvider,
+                    // KMK -->
+                    ::androidUserAgentProvider,
+                    // KMK <--
+                ),
             )
             .build()
     }
@@ -96,7 +116,14 @@ import kotlin.random.Random
         callTimeout: Long = 120,
     ) = clientBuilder(connectTimeout, readTimeout, callTimeout)
         .addInterceptor(
-            CloudflareInterceptor(context, cookieJar, ::defaultUserAgentProvider),
+            CloudflareInterceptor(
+                context,
+                cookieJar,
+                ::defaultUserAgentProvider,
+                // KMK -->
+                ::androidUserAgentProvider,
+                // KMK <--
+            ),
         )
         .build()
 
@@ -195,11 +222,29 @@ import kotlin.random.Random
     open /* SY <-- */val cloudflareClient: OkHttpClient
         get() = client
 
-    fun defaultUserAgentProvider() = preferences.defaultUserAgent().get().trim()
+    fun defaultUserAgentProvider() = preferences.defaultUserAgent.get().trim()
+
+    // KMK -->
+    /** The default user agent, or the one the app comes with if the user changed it to another browser's. */
+    private fun androidUserAgentProvider(): String {
+        return defaultUserAgentProvider().takeIf(::isAndroidChrome) ?: preferences.defaultUserAgent.defaultValue()
+    }
+    // KMK <--
 
     companion object {
         // KMK -->
         private const val MAX_RETRY = 5
+
+        /**
+         * Adds the User-Agent interceptors in the order the shared client needs: [MangaDexUserAgentInterceptor]
+         * first, because MangaDex challenges the default browser User-Agent and [UserAgentInterceptor] only fills
+         * in a User-Agent that is still missing.
+         */
+        internal fun OkHttpClient.Builder.addUserAgentInterceptors(
+            defaultUserAgentProvider: () -> String,
+        ): OkHttpClient.Builder = this
+            .addInterceptor(MangaDexUserAgentInterceptor())
+            .addInterceptor(UserAgentInterceptor(defaultUserAgentProvider))
         // KMK <--
     }
 }

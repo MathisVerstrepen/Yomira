@@ -108,9 +108,9 @@ internal fun SuwayomiMangaPresenter(presentationId: Long, expectedSession: Strin
     val offline by session.offline.state.collectAsState()
     val prefs = remember { Injekt.get<LibraryPreferences>() }
     val base = remember { Injekt.get<BasePreferences>() }
-    val incognito by base.incognitoMode().collectAsState()
+    val incognito by base.incognitoMode.collectAsState()
     val ui = remember { Injekt.get<UiPreferences>() }
-    val coverTheme by ui.themeCoverBased().collectAsState()
+    val coverTheme by ui.themeCoverBased.collectAsState()
     var seedColor by remember { mutableStateOf<Color?>(null) }
     val snack = remember { SnackbarHostState() }
     var flags by rememberSaveable(session.id, mangaId) { mutableLongStateOf(session.libraryPresentation().chapterFlags[mangaId] ?: chapterDefaults(prefs)) }
@@ -162,7 +162,7 @@ internal fun SuwayomiMangaPresenter(presentationId: Long, expectedSession: Strin
             )
         },
         availableScanlators = state.chapters.mapNotNull { it.scanlator }.toImmutableSet(), excludedScanlators = excluded.toImmutableSet(),
-        isRefreshingData = state.refreshing, hideMissingChapters = prefs.hideMissingChapters().get(), trackingCount = 0, hasLoggedInTrackers = true,
+        isRefreshingData = state.refreshing, hideMissingChapters = prefs.hideMissingChapters.get(), trackingCount = 0, hasLoggedInTrackers = true,
         meta = null, mergedData = null, showRecommendationsInOverflow = false, showMergeInOverflow = false, showMergeWithAnother = false,
         pagePreviewsState = PagePreviewState.Unused, alwaysShowReadingProgress = true, previewsRowCount = 0,
         serverBacked = true, seedColor = seedColor,
@@ -226,8 +226,8 @@ internal fun SuwayomiMangaPresenter(presentationId: Long, expectedSession: Strin
         val link = SuwayomiLink(session.baseUrl, remote.id, remote.sourceId, remote.url).encode()
         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null))
     }
-    val swipeStart by prefs.swipeToEndAction().collectAsState()
-    val swipeEnd by prefs.swipeToStartAction().collectAsState()
+    val swipeStart by prefs.swipeToEndAction.collectAsState()
+    val swipeEnd by prefs.swipeToStartAction.collectAsState()
     TachiyomiTheme(seedColor = seedColor.takeIf { coverTheme }) {
         MangaContent(
             onSmartDownloadsClicked = { smartDownloads = true },
@@ -457,5 +457,5 @@ private fun filterFlag(state: TriState, included: Long, excluded: Long): Long = 
     TriState.ENABLED_NOT -> excluded
     TriState.DISABLED -> 0
 }
-private fun chapterDefaults(preferences: LibraryPreferences) = preferences.filterChapterByRead().get() or preferences.filterChapterByDownloaded().get() or preferences.filterChapterByBookmarked().get() or preferences.sortChapterBySourceOrNumber().get() or preferences.displayChapterByNameOrNumber().get() or preferences.sortChapterByAscendingOrDescending().get()
+private fun chapterDefaults(preferences: LibraryPreferences) = preferences.filterChapterByRead.get() or preferences.filterChapterByDownloaded.get() or preferences.filterChapterByBookmarked.get() or preferences.sortChapterBySourceOrNumber.get() or preferences.displayChapterByNameOrNumber.get() or preferences.sortChapterByAscendingOrDescending.get()
 // KMK <--

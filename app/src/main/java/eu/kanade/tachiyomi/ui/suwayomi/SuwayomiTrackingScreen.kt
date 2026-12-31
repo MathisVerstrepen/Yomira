@@ -93,7 +93,7 @@ class SuwayomiTrackingModel(private val sessionId: String, private val mangaId: 
     fun update(record: ServerTrackRecord, chapter: Double, status: Int, score: String) = change(writes = true) { backend.requireSession(sessionId).updateTrack(record.id, chapter, status, score) }
     private fun change(writes: Boolean = false, visible: Boolean = true, action: suspend () -> Unit) = screenModelScope.launch(Dispatchers.IO) {
         mutex.withLock {
-            if (writes && Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode().get()) return@withLock
+            if (writes && Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode.get()) return@withLock
             mutableState.update { it.copy(loading = visible || !it.hasLoaded, error = null) }
             try {
                 action()
@@ -118,7 +118,7 @@ class SuwayomiTrackingScreen(private val sessionId: String, private val mangaId:
         val state by model.state.collectAsState()
         val context = LocalContext.current
         val snackbar = rememberRefreshErrors(state.error, state.hasLoaded) { model.load() }
-        val incognito by remember { Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode() }.collectAsState()
+        val incognito by remember { Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode }.collectAsState()
         val scope = rememberCoroutineScope()
         var refreshing by remember { mutableStateOf(false) }
         var loginFailure by remember { mutableStateOf<SuwayomiFailure?>(null) }

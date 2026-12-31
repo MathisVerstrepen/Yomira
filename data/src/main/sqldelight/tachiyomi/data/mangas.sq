@@ -40,11 +40,30 @@ CREATE INDEX idx_mangas_source ON mangas(source);
 
 CREATE TRIGGER update_last_favorited_at_mangas
 AFTER UPDATE OF favorite ON mangas
+-- KMK -->
+WHEN old.favorite <> new.favorite
+-- KMK <--
 BEGIN
   UPDATE mangas
   SET favorite_modified_at = strftime('%s', 'now')
   WHERE _id = new._id;
 END;
+
+-- KMK -->
+-- Sync only sends entries with a library state time, and the trigger above doesn't fire on inserts, so an entry
+-- inserted straight into the library (a restored backup, a merged entry) would never be synced. date_added is the
+-- time it was added to the library (milliseconds), so it doesn't let the insert win over a later change made on
+-- another device the way the current time would. A date_added from a clock that ran ahead is capped at the current
+-- time, so the entry can't win over every later change until that date passes.
+CREATE TRIGGER insert_favorite_modified_at_mangas
+AFTER INSERT ON mangas
+WHEN new.favorite = 1 AND new.favorite_modified_at IS NULL
+BEGIN
+  UPDATE mangas
+  SET favorite_modified_at = min(new.date_added / 1000, CAST(strftime('%s', 'now') AS INTEGER))
+  WHERE _id = new._id;
+END;
+-- KMK <--
 
 CREATE TRIGGER update_last_modified_at_mangas
 AFTER UPDATE ON mangas
@@ -127,6 +146,7 @@ track_dupes AS (
     INNER JOIN manga_sync S2
     ON S1.sync_id = S2.sync_id
     AND S1.remote_id = S2.remote_id
+    AND S1.remote_id != 0
     AND S1.manga_id != S2.manga_id
     WHERE S1.manga_id = :id
 ),
@@ -170,6 +190,13 @@ ORDER BY next_update ASC;
 resetViewerFlags:
 UPDATE mangas
 SET viewer = 0;
+
+-- KMK -->
+setFavoriteModifiedAt:
+UPDATE mangas
+SET favorite_modified_at = :favoriteModifiedAt
+WHERE _id = :mangaId;
+-- KMK <--
 
 resetIsSyncing:
 UPDATE mangas

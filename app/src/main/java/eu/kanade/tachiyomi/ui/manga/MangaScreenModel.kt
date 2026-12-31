@@ -59,6 +59,7 @@ import eu.kanade.tachiyomi.data.track.mdlist.MdList
 import eu.kanade.tachiyomi.source.PagePreviewSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
+import eu.kanade.tachiyomi.source.isIncognitoModeEnabled
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
@@ -238,8 +239,8 @@ class MangaScreenModel(
         get() = state.value as? State.Success
 
     // KMK -->
-    val useNewSourceNavigation by uiPreferences.useNewSourceNavigation().asState(screenModelScope)
-    val themeCoverBased = uiPreferences.themeCoverBased().get()
+    val useNewSourceNavigation by uiPreferences.useNewSourceNavigation.asState(screenModelScope)
+    val themeCoverBased = uiPreferences.themeCoverBased.get()
     // KMK <--
 
     val manga: Manga?
@@ -257,14 +258,14 @@ class MangaScreenModel(
     private val filteredChapters: List<ChapterList.Item>?
         get() = successState?.processedChapters
 
-    val chapterSwipeStartAction = libraryPreferences.swipeToEndAction().get()
-    val chapterSwipeEndAction = libraryPreferences.swipeToStartAction().get()
-    private var autoTrackState = trackPreferences.autoUpdateTrackOnMarkRead().get()
+    val chapterSwipeStartAction = libraryPreferences.swipeToEndAction.get()
+    val chapterSwipeEndAction = libraryPreferences.swipeToStartAction.get()
+    private var autoTrackState = trackPreferences.autoUpdateTrackOnMarkRead.get()
 
-    private val skipFiltered by readerPreferences.skipFiltered().asState(screenModelScope)
+    private val skipFiltered by readerPreferences.skipFiltered.asState(screenModelScope)
 
     val isUpdateIntervalEnabled =
-        LibraryPreferences.MANGA_OUTSIDE_RELEASE_PERIOD in libraryPreferences.autoUpdateMangaRestrictions().get()
+        LibraryPreferences.MANGA_OUTSIDE_RELEASE_PERIOD in libraryPreferences.autoUpdateMangaRestrictions.get()
 
     private val selectedPositions: Array<Int> = arrayOf(-1, -1) // first and last selected index in list
     private val selectedChapterIds: HashSet<Long> = HashSet()
@@ -272,7 +273,7 @@ class MangaScreenModel(
     internal var showTrackDialogAfterCategorySelection: Boolean = false
 
     internal val autoOpenTrack: Boolean
-        get() = successState?.hasLoggedInTrackers == true && trackPreferences.trackOnAddingToLibrary().get()
+        get() = successState?.hasLoggedInTrackers == true && trackPreferences.trackOnAddingToLibrary.get()
 
     // EXH -->
     private val updateHelper: EHentaiUpdateHelper by injectLazy()
@@ -477,10 +478,10 @@ class MangaScreenModel(
                     excludedScanlators = getExcludedScanlators.await(mangaId).toImmutableSet(),
                     isRefreshingData = needRefreshInfo || needRefreshChapter,
                     dialog = null,
-                    hideMissingChapters = libraryPreferences.hideMissingChapters().get(),
+                    hideMissingChapters = libraryPreferences.hideMissingChapters.get(),
                     // SY -->
-                    showRecommendationsInOverflow = uiPreferences.recommendsInOverflow().get(),
-                    showMergeInOverflow = uiPreferences.mergeInOverflow().get(),
+                    showRecommendationsInOverflow = uiPreferences.recommendsInOverflow.get(),
+                    showMergeInOverflow = uiPreferences.mergeInOverflow.get(),
                     showMergeWithAnother = smartSearched,
                     mergedData = mergedData,
                     meta = raiseMetadata(meta, source),
@@ -491,8 +492,8 @@ class MangaScreenModel(
                         PagePreviewState.Unused
                     },
                     alwaysShowReadingProgress =
-                    readerPreferences.preserveReadingPosition().get() && manga.isEhBasedManga(),
-                    previewsRowCount = uiPreferences.previewsRowCount().get(),
+                    readerPreferences.preserveReadingPosition.get() && manga.isEhBasedManga(),
+                    previewsRowCount = uiPreferences.previewsRowCount.get(),
                     // SY <--
                 )
             }
@@ -580,7 +581,7 @@ class MangaScreenModel(
     }
 
     private suspend fun syncTrackers() {
-        if (!trackPreferences.autoSyncProgressFromTrackers().get()) return
+        if (!trackPreferences.autoSyncProgressFromTrackers.get()) return
         refreshTrackers(enhancedTrackersOnly = false)
     }
     // KMK <--
@@ -627,7 +628,11 @@ class MangaScreenModel(
             }
         } catch (_: CancellationException) {
             // ignore
-        } catch (e: Exception) {
+            // KMK -->
+            // Throwable, not Exception: getOrThrow() rethrows an Error from the extension (TODO(), a class missing from
+            // the app), which would crash the app instead of showing in the snackbar
+        } catch (e: Throwable) {
+            // KMK <--
             val message = if (e is NoChaptersException) {
                 context.stringResource(MR.strings.no_chapters_error)
             } else {
@@ -837,7 +842,7 @@ class MangaScreenModel(
 
                 // Now check if user previously set categories, when available
                 val categories = getCategories()
-                val defaultCategoryId = libraryPreferences.defaultCategory().get().toLong()
+                val defaultCategoryId = libraryPreferences.defaultCategory.get().toLong()
                 val defaultCategory = categories.find { it.id == defaultCategoryId }
                 when {
                     // Default category set
@@ -1153,7 +1158,7 @@ class MangaScreenModel(
      * Requests an list of related mangas from the source.
      */
     internal suspend fun fetchRelatedMangasFromSource(onDemand: Boolean = false, onFinish: (() -> Unit)? = null) {
-        val expandRelatedMangas = uiPreferences.expandRelatedMangas().get()
+        val expandRelatedMangas = uiPreferences.expandRelatedMangas.get()
         if ((!onDemand && !expandRelatedMangas) || manga?.source == MERGED_SOURCE_ID) return
 
         // start fetching related mangas
@@ -1168,7 +1173,7 @@ class MangaScreenModel(
             }
         }
         val state = successState ?: return
-        val relatedMangasEnabled = sourcePreferences.relatedMangas().get()
+        val relatedMangasEnabled = sourcePreferences.relatedMangas.get()
 
         try {
             if (state.source !is StubSource && relatedMangasEnabled) {
@@ -1716,6 +1721,12 @@ class MangaScreenModel(
 
             val newChapters = successState.processedChapters.toMutableList().apply {
                 val firstSelection = none { it.selected }
+                // KMK -->
+                // The list can change between two selections (reload, filter, sort), so read the first and last
+                // selected index from it rather than trusting the ones stored at the last selection
+                selectedPositions[0] = indexOfFirst { it.selected }
+                selectedPositions[1] = indexOfLast { it.selected }
+                // KMK <--
                 set(selectedIndex, selectedItem.copy(selected = selected))
                 selectedChapterIds.addOrRemove(item.id, selected)
 
@@ -2030,6 +2041,13 @@ class MangaScreenModel(
                 ?.filter { it.isVisible() }
                 ?.isLoading(isRelatedMangasFetched)
                 ?: if (isRelatedMangasFetched == true) emptyList() else null
+
+            /**
+             * Whether the source's extension, or that of any source merged into this entry, is incognito.
+             * Keep in sync with GetIncognitoState.await(sourceId, mangaId).
+             */
+            fun isSourceIncognito(): Boolean =
+                source.isIncognitoModeEnabled() || mergedData?.sources?.any { it.isIncognitoModeEnabled() } == true
             // KMK <--
 
             val processedChapters by lazy {

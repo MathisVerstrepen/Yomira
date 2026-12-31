@@ -2,7 +2,7 @@
 
 [← Project overview](../README.md) · [Contributing](../CONTRIBUTING.md) · [Agent guide](../AGENTS.md)
 
-Use **JDK 21** and **Android SDK 36**. The repository includes the Gradle wrapper; bytecode targets Java 17. Configure the SDK through Android Studio or `sdk.dir` in your local `local.properties`.
+Use **JDK 21** and **Android SDK 37.2**. The repository includes the Gradle wrapper; bytecode targets Java 17. Configure the SDK through Android Studio or `sdk.dir` in your local `local.properties`.
 
 ```sh
 git clone https://github.com/MathisVerstrepen/Yomira.git yomira
@@ -25,8 +25,8 @@ Yomira retains the release package `app.komikku.suwayomi`; debug builds use `app
 Run the Suwayomi unit tests with:
 
 ```sh
-./gradlew :app:testReleaseUnitTest --tests '*Suwayomi*Test'
+./gradlew :app:testDebugUnitTest --tests '*Suwayomi*Test'
 ```
 
-The release workflow runs the full unit-test suite with `./gradlew testReleaseUnitTest`. Live-server tests are opt-in and skip without their environment configuration. `SuwayomiReadOnlyServerTest` exercises authenticated reads. **`SuwayomiLiveServerTest` changes server data and must use a disposable test server.** The [acceptance fixture script](../scripts/suwayomi_acceptance_fixture.py) supports isolated acceptance testing.
+The release workflow runs the full unit-test suite with `./gradlew testDebugUnitTest`. Live-server tests are opt-in and skip without their environment configuration. `SuwayomiReadOnlyServerTest` exercises authenticated reads. **`SuwayomiLiveServerTest` changes server data and must use a disposable test server.** The [acceptance fixture script](../scripts/suwayomi_acceptance_fixture.py) supports isolated acceptance testing.
 

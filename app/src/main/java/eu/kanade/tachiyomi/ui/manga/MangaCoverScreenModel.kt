@@ -17,6 +17,8 @@ import eu.kanade.tachiyomi.data.saver.Location
 import eu.kanade.tachiyomi.util.editCover
 import eu.kanade.tachiyomi.util.system.getBitmapOrNull
 import eu.kanade.tachiyomi.util.system.toShareIntent
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -53,6 +55,14 @@ class MangaCoverScreenModel(
                 .collect { newManga -> mutableState.update { newManga } }
         }
     }
+
+    // KMK -->
+    /**
+     * The manga, once loaded. A picker's result can come back to a model created a moment ago, when Android
+     * destroyed the activity while the picker was open.
+     */
+    private suspend fun awaitManga(): Manga = state.filterNotNull().first()
+    // KMK <--
 
     fun saveCover(context: Context) {
         screenModelScope.launch {
@@ -101,8 +111,8 @@ class MangaCoverScreenModel(
     private suspend fun saveCoverInternal(context: Context, temp: Boolean): Uri? {
         // KMK -->
         assertActive()
+        val manga = awaitManga()
         // KMK <--
-        val manga = state.value ?: return null
         val req = ImageRequest.Builder(context)
             .data(manga)
             .size(Size.ORIGINAL)
@@ -133,8 +143,10 @@ class MangaCoverScreenModel(
      * @param data uri of the cover resource.
      */
     fun editCover(context: Context, data: Uri) {
-        val manga = state.value ?: return
         screenModelScope.launchIO {
+            // KMK -->
+            val manga = awaitManga()
+            // KMK <--
             context.contentResolver.openInputStream(data)?.use {
                 try {
                     manga.editCover(Injekt.get(), it, updateManga, coverCache)

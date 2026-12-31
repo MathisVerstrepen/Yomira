@@ -40,7 +40,7 @@ class LibrarySettingsScreenModel(
         )
 
     // SY -->
-    /* KMK --> */ override /* KMK <-- */ val grouping by libraryPreferences.groupLibraryBy().asState(screenModelScope)
+    /* KMK --> */ override /* KMK <-- */ val grouping by libraryPreferences.groupLibraryBy.asState(screenModelScope)
 
     // SY <--
     /* KMK --> */ override /* KMK <-- */ fun toggleFilter(preference: (LibraryPreferences) -> Preference<TriState>) {
@@ -66,7 +66,7 @@ class LibrarySettingsScreenModel(
     // SY -->
     /* KMK --> */ override /* KMK <-- */ fun setGrouping(grouping: Int) {
         screenModelScope.launchIO {
-            libraryPreferences.groupLibraryBy().set(grouping)
+            libraryPreferences.groupLibraryBy.set(grouping)
         }
     }
     // SY <--

@@ -90,39 +90,39 @@ internal fun SuwayomiLibraryTab() {
     val scope = rememberCoroutineScope()
     val prefs = remember { Injekt.get<LibraryPreferences>() }
     val base = remember { Injekt.get<BasePreferences>() }
-    val incognito by base.incognitoMode().collectAsState()
+    val incognito by base.incognitoMode.collectAsState()
     val settings = remember(model, session.id) { SuwayomiLibrarySettings(model, prefs, base) }
     var search by rememberSaveable(session.id) { mutableStateOf<String?>(null) }
     var sheet by rememberSaveable { mutableStateOf(false) }
     var changeCategory by remember { mutableStateOf(false) }
     var remove by remember { mutableStateOf(false) }
     var download by remember { mutableStateOf<DownloadAction?>(null) }
-    val group by remember { prefs.groupLibraryBy().asState(scope) }
+    val group by remember { prefs.groupLibraryBy.asState(scope) }
     var page by rememberSaveable(session.id, group) { mutableIntStateOf(0) }
     var selectionAnchor by remember(session.id) { mutableStateOf<Int?>(null) }
     var updateJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val display = remember { prefs.displayMode().asState(scope) }
-    val portrait = remember { prefs.portraitColumns().asState(scope) }
-    val landscape = remember { prefs.landscapeColumns().asState(scope) }
-    val sort by prefs.sortingMode().collectAsState()
-    val perCategory by prefs.categorizedDisplaySettings().collectAsState()
-    val showTabs by prefs.categoryTabs().collectAsState()
-    val showHidden by prefs.showHiddenCategories().collectAsState()
-    val showCount by prefs.categoryNumberOfItems().collectAsState()
-    val downloadBadge by prefs.downloadBadge().collectAsState()
-    val unreadBadge by prefs.unreadBadge().collectAsState()
-    val languageBadge by prefs.languageBadge().collectAsState()
-    val languageIcon by prefs.useLangIcon().collectAsState()
-    val sourceBadge by prefs.sourceBadge().collectAsState()
-    val continueReading by prefs.showContinueReadingButton().collectAsState()
-    val unread by prefs.filterUnread().collectAsState()
-    val downloaded by prefs.filterDownloaded().collectAsState()
-    val bookmarked by prefs.filterBookmarked().collectAsState()
-    val started by prefs.filterStarted().collectAsState()
-    val completed by prefs.filterCompleted().collectAsState()
-    val filterCategories by prefs.filterCategories().collectAsState()
-    val include by prefs.filterCategoriesInclude().collectAsState()
-    val exclude by prefs.filterCategoriesExclude().collectAsState()
+    val display = remember { prefs.displayMode.asState(scope) }
+    val portrait = remember { prefs.portraitColumns.asState(scope) }
+    val landscape = remember { prefs.landscapeColumns.asState(scope) }
+    val sort by prefs.sortingMode.collectAsState()
+    val perCategory by prefs.categorizedDisplaySettings.collectAsState()
+    val showTabs by prefs.categoryTabs.collectAsState()
+    val showHidden by prefs.showHiddenCategories.collectAsState()
+    val showCount by prefs.categoryNumberOfItems.collectAsState()
+    val downloadBadge by prefs.downloadBadge.collectAsState()
+    val unreadBadge by prefs.unreadBadge.collectAsState()
+    val languageBadge by prefs.languageBadge.collectAsState()
+    val languageIcon by prefs.useLangIcon.collectAsState()
+    val sourceBadge by prefs.sourceBadge.collectAsState()
+    val continueReading by prefs.showContinueReadingButton.collectAsState()
+    val unread by prefs.filterUnread.collectAsState()
+    val downloaded by prefs.filterDownloaded.collectAsState()
+    val bookmarked by prefs.filterBookmarked.collectAsState()
+    val started by prefs.filterStarted.collectAsState()
+    val completed by prefs.filterCompleted.collectAsState()
+    val filterCategories by prefs.filterCategories.collectAsState()
+    val include by prefs.filterCategoriesInclude.collectAsState()
+    val exclude by prefs.filterCategoriesExclude.collectAsState()
     val hasFilters = listOf(unread, downloaded, bookmarked, started, completed).any { it != TriState.DISABLED } || filterCategories
     val snack = remember { SnackbarHostState() }
     LaunchedEffect(state.error) {
@@ -198,9 +198,9 @@ internal fun SuwayomiLibraryTab() {
         val store = Injekt.get<tachiyomi.core.common.preference.PreferenceStore>()
         val key = store.getString(tachiyomi.core.common.preference.Preference.appStateKey("suwayomi-presentation-session"), "")
         if (key.get() != session.id) {
-            prefs.filterCategoriesInclude().set(emptySet())
-            prefs.filterCategoriesExclude().set(emptySet())
-            prefs.filterCategories().set(false)
+            prefs.filterCategoriesInclude.set(emptySet())
+            prefs.filterCategoriesExclude.set(emptySet())
+            prefs.filterCategories.set(false)
             key.set(session.id)
         }
     }
@@ -365,7 +365,7 @@ internal fun SuwayomiLibraryTab() {
 
 private class SuwayomiLibrarySettings(private val model: SuwayomiScreenModel, override val libraryPreferences: LibraryPreferences, override val preferences: BasePreferences) : LibrarySettingsController {
     override val trackersFlow = MutableStateFlow(emptyList<Tracker>())
-    override val grouping get() = libraryPreferences.groupLibraryBy().get()
+    override val grouping get() = libraryPreferences.groupLibraryBy.get()
     override val serverBacked = true
     override val supportedSorts = setOf(LibrarySort.Type.Alphabetical, LibrarySort.Type.UnreadCount, LibrarySort.Type.LastRead, LibrarySort.Type.DateAdded, LibrarySort.Type.TotalChapters, LibrarySort.Type.Random)
     override fun toggleFilter(preference: (LibraryPreferences) -> Preference<TriState>) {
@@ -373,18 +373,18 @@ private class SuwayomiLibrarySettings(private val model: SuwayomiScreenModel, ov
     }
     override fun toggleTracker(id: Int) = Unit
     override fun setDisplayMode(mode: LibraryDisplayMode) {
-        libraryPreferences.displayMode().set(mode)
+        libraryPreferences.displayMode.set(mode)
     }
     override fun setGrouping(grouping: Int) {
-        libraryPreferences.groupLibraryBy().set(grouping)
+        libraryPreferences.groupLibraryBy.set(grouping)
     }
     override fun setSort(category: Category?, mode: LibrarySort.Type, direction: LibrarySort.Direction) {
         val sort = LibrarySort(mode, direction)
-        if (category != null && grouping == LibraryGroup.BY_DEFAULT && libraryPreferences.categorizedDisplaySettings().get()) {
+        if (category != null && grouping == LibraryGroup.BY_DEFAULT && libraryPreferences.categorizedDisplaySettings.get()) {
             val presentation = model.state.value.presentation
             model.presentation(presentation.withCategory(category.id.toInt(), presentation.category(category.id.toInt()).copy(sortFlags = sort.flag)))
         } else {
-            libraryPreferences.sortingMode().set(sort)
+            libraryPreferences.sortingMode.set(sort)
         }
     }
 }

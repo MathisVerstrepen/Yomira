@@ -51,7 +51,7 @@ class SuwayomiOfflineTest {
         val databaseChapter = mockk<eu.kanade.tachiyomi.data.database.models.Chapter>()
         every { databaseChapter.id } returns SuwayomiMode.readerId(44)
         val preferences = mockk<ReaderPreferences>()
-        every { preferences.readerThreads() } returns mockk { every { get() } returns 1 }
+        every { preferences.readerThreads } returns mockk { every { get() } returns 1 }
         val loader = SuwayomiPageLoader(ReaderChapter(databaseChapter), session, { _, _ -> }, preferences)
         val pages = loader.getPages()
         assertTrue(loader.isLocal)

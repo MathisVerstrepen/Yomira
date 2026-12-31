@@ -31,7 +31,7 @@ jobs:
       - name: Build release without upstream telemetry or updater
         run: ./gradlew assembleRelease
       - name: Run unit tests
-        run: ./gradlew testReleaseUnitTest
+        run: ./gradlew testDebugUnitTest
       - name: Sign and verify APKs
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}

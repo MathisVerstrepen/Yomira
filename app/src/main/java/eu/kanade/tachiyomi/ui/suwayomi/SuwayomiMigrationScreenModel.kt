@@ -208,7 +208,7 @@ internal class SuwayomiMigrationScreenModel(
             val session = backend.requireSession(sessionId)
             session.migrationMutex.withLock {
                 session.requireBrowsableSource(preview.replacement.sourceId)
-                migrateSource(SessionMigrationGateway(session) { !basePreferences.incognitoMode().get() }, preview, state.options) { done, total ->
+                migrateSource(SessionMigrationGateway(session) { !basePreferences.incognitoMode.get() }, preview, state.options) { done, total ->
                     mutableState.update { it.copy(progress = done to total) }
                 }
             }

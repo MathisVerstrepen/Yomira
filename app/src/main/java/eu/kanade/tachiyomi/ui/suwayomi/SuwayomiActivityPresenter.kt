@@ -81,7 +81,7 @@ internal fun SuwayomiActivityPresenter(history: Boolean) {
     val scope = rememberCoroutineScope()
     val snack = remember { SnackbarHostState() }
     val base = remember { Injekt.get<BasePreferences>() }
-    val incognito by base.incognitoMode().collectAsState()
+    val incognito by base.incognitoMode.collectAsState()
     var search by remember { mutableStateOf<String?>(null) }
     var filter by remember { mutableStateOf(false) }
     var selected by remember(session.id) { mutableStateOf(emptySet<Int>()) }
@@ -136,10 +136,10 @@ internal fun SuwayomiActivityPresenter(history: Boolean) {
     if (history) {
         val settings = owner.rememberScreenModel { HistorySettingsScreenModel() }
         val prefs = settings.historyPreferences
-        val unfinishedManga by prefs.filterUnfinishedManga().collectAsState()
-        val unfinishedChapter by prefs.filterUnfinishedChapter().collectAsState()
-        val nonLibrary by prefs.filterNonLibraryManga().collectAsState()
-        val panorama by prefs.usePanoramaCover().collectAsState()
+        val unfinishedManga by prefs.filterUnfinishedManga.collectAsState()
+        val unfinishedChapter by prefs.filterUnfinishedChapter.collectAsState()
+        val nonLibrary by prefs.filterNonLibraryManga.collectAsState()
+        val panorama by prefs.usePanoramaCover.collectAsState()
         val entries = state.chapters.distinctBy { it.manga.id }.filter {
             it.manga.title.contains(search.orEmpty(), true) && unfinishedManga.matches(it.manga.user.unreadCount > 0) && unfinishedChapter.matches(!it.user.isRead) && nonLibrary.matches(!it.manga.user.inLibrary)
         }
@@ -175,11 +175,11 @@ internal fun SuwayomiActivityPresenter(history: Boolean) {
     } else {
         val settings = owner.rememberScreenModel { UpdatesSettingsScreenModel() }
         val prefs = settings.updatesPreferences
-        val unread by prefs.filterUnread().collectAsState()
-        val downloaded by prefs.filterDownloaded().collectAsState()
-        val started by prefs.filterStarted().collectAsState()
-        val bookmarked by prefs.filterBookmarked().collectAsState()
-        val panorama by prefs.usePanoramaCover().collectAsState()
+        val unread by prefs.filterUnread.collectAsState()
+        val downloaded by prefs.filterDownloaded.collectAsState()
+        val started by prefs.filterStarted.collectAsState()
+        val bookmarked by prefs.filterBookmarked.collectAsState()
+        val panorama by prefs.usePanoramaCover.collectAsState()
         val entries = state.chapters.filter { unread.matches(!it.user.isRead) && downloaded.matches(it.user.isDownloaded) && started.matches(it.user.lastPageRead > 0 && !it.user.isRead) && bookmarked.matches(it.user.isBookmarked) }
         LaunchedEffect(state.loading, entries.isEmpty(), state.hasNext) { if (!state.loading && state.error == null && entries.isEmpty() && state.hasNext) model.refresh(next = true) }
         val nativeState = UpdatesScreenModel.State(
@@ -200,8 +200,8 @@ internal fun SuwayomiActivityPresenter(history: Boolean) {
             }.toPersistentList(),
         )
         val libraryPrefs = remember { Injekt.get<LibraryPreferences>() }
-        val start by libraryPrefs.swipeToEndAction().collectAsState()
-        val end by libraryPrefs.swipeToStartAction().collectAsState()
+        val start by libraryPrefs.swipeToEndAction.collectAsState()
+        val end by libraryPrefs.swipeToStartAction.collectAsState()
         fun ids(items: List<UpdatesItem>) = items.map { SuwayomiMode.remoteId(it.update.chapterId) }
         UpdateScreen(
             state = nativeState, snackbarHostState = snack, lastUpdated = 0, preserveReadingPosition = true,

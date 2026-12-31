@@ -6,7 +6,7 @@ Report Yomira bugs and request features in [this repository](https://github.com/
 
 ## Development
 
-Use JDK 21 and Android SDK 36. Read [AGENTS.md](./AGENTS.md) for architecture, source markers, and build rules. Before submitting Kotlin or Android XML changes, run:
+Use JDK 21 and Android SDK 37.2. Read [AGENTS.md](./AGENTS.md) for architecture, source markers, and build rules. Before submitting Kotlin or Android XML changes, run:
 
 ```sh
 ./gradlew spotlessApply
@@ -14,7 +14,7 @@ Use JDK 21 and Android SDK 36. Read [AGENTS.md](./AGENTS.md) for architecture, s
 ./gradlew assembleDebug
 ```
 
-Run `./gradlew testReleaseUnitTest` for the release unit-test suite. Live tests that mutate server data require a disposable test server.
+Run `./gradlew testDebugUnitTest` for the unit-test suite. Live tests that mutate server data require a disposable test server.
 
 Keep fork-specific strings in the base locale of `i18n-kmk`, and retain `KMK`, `SY`, and upstream provenance markers. Existing Komikku translations remain inherited; Yomira has no separate Weblate project. Do not send fork-specific issues or translation requests to upstream maintainers.
 

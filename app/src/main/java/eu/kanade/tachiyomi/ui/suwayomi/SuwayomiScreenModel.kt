@@ -128,7 +128,7 @@ class SuwayomiScreenModel(private val backend: SuwayomiBackend = Injekt.get(), p
             val current = state.value
             val session = current.session ?: return@withLock
             if (current.loading) return@withLock
-            if (action in listOf("read", "unread") && Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode().get()) return@withLock
+            if (action in listOf("read", "unread") && Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode.get()) return@withLock
             mutableState.update { it.copy(loading = true, error = null) }
             try {
                 for (manga in current.mangas.filter { it.id in current.selected }) {
@@ -281,7 +281,7 @@ class SuwayomiMangaScreenModel(
     }
 
     fun chapterAction(chapter: ServerChapter, kind: ChapterIntentKind) {
-        if (Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode().get()) return
+        if (Injekt.get<eu.kanade.domain.base.BasePreferences>().incognitoMode.get()) return
         try {
             val patch = when (kind) {
                 ChapterIntentKind.MARK_READ -> ChapterPatch(isRead = true)

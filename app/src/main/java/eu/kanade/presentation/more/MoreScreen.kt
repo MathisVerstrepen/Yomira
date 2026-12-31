@@ -229,7 +229,9 @@ fun MoreScreen(
             }
             // KMK <--
             // SY -->
-            if (/* KMK --> */ !serverBacked && (/* KMK <-- */exhPreferences.isHentaiEnabled().get() || delegateSourcePreferences.delegateSources().get()/* KMK --> */)/* KMK <-- */) {
+            // KMK -->
+            if (!serverBacked && (exhPreferences.isHentaiEnabled.get() || delegateSourcePreferences.delegateSources.get())) {
+                // KMK <--
                 item {
                     TextPreferenceWidget(
                         title = stringResource(SYMR.strings.eh_batch_add),

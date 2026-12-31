@@ -23,11 +23,11 @@ class SuwayomiReadingPreferencesTest {
         val reader = mockk<ReaderPreferences>()
         val mode = mockk<Preference<Int>>(relaxed = true)
         val crop = mockk<Preference<Boolean>>(relaxed = true)
-        every { reader.defaultReadingMode() } returns mode
+        every { reader.defaultReadingMode } returns mode
         every { mode.get() } returns 1
-        every { reader.cropBorders() } returns crop
-        every { reader.cropBordersWebtoon() } returns crop
-        every { reader.cropBordersContinuousVertical() } returns crop
+        every { reader.cropBorders } returns crop
+        every { reader.cropBordersWebtoon } returns crop
+        every { reader.cropBordersContinuousVertical } returns crop
         every { crop.get() } returns true
         val session = mockk<SuwayomiSession>()
         val request = slot<JsonObject>()
@@ -42,16 +42,16 @@ class SuwayomiReadingPreferencesTest {
         val reader = mockk<ReaderPreferences>()
         val mode = mockk<Preference<Int>>(relaxed = true)
         val crop = mockk<Preference<Boolean>>(relaxed = true)
-        every { reader.defaultReadingMode() } returns mode
-        every { reader.cropBorders() } returns crop
-        every { reader.cropBordersWebtoon() } returns crop
-        every { reader.cropBordersContinuousVertical() } returns crop
+        every { reader.defaultReadingMode } returns mode
+        every { reader.cropBorders } returns crop
+        every { reader.cropBordersWebtoon } returns crop
+        every { reader.cropBordersContinuousVertical } returns crop
         val session = mockk<SuwayomiSession>()
         coEvery { session.execute(any(), any()) } returns Json.parseToJsonElement("""{"metas":{"nodes":[{"key":"komikku.reader.v1.defaultMode","value":"999"},{"key":"komikku.reader.v1.cropPager","value":"true"},{"key":"komikku.reader.v1.orientation","value":"4"},{"key":"komikku.reader.v1.brightness","value":"100"}],"totalCount":4,"pageInfo":{"hasNextPage":false}}}""").jsonObject
         SuwayomiReadingPreferences(reader).apply(session)
         verify(exactly = 0) { mode.set(any()) }
         verify(exactly = 1) { crop.set(true) }
-        verify(exactly = 0) { reader.defaultOrientationType() }
+        verify(exactly = 0) { reader.defaultOrientationType }
     }
 }
 // KMK <--

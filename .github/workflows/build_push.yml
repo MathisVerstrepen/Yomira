@@ -31,5 +31,5 @@ jobs:
       - name: Build debug app
         run: ./gradlew assembleDebug
       - name: Run unit tests
-        run: ./gradlew testReleaseUnitTest
+        run: ./gradlew testDebugUnitTest
 # KMK <--

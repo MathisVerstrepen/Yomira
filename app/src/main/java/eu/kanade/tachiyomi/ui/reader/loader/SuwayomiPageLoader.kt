@@ -34,7 +34,7 @@ internal class SuwayomiPageLoader(
     private var localFiles: List<File>? = null
     private val remoteId = SuwayomiMode.remoteId(chapter.chapter.id!!)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val slots = Semaphore(preferences.readerThreads().get().coerceIn(1, 8))
+    private val slots = Semaphore(preferences.readerThreads.get().coerceIn(1, 8))
     private val locks = mutableMapOf<Int, Mutex>()
     private val directory = File(session.pageCache, "chapter-${chapter.chapter.id}")
     private var pages: List<ReaderPage> = emptyList()
@@ -57,14 +57,14 @@ internal class SuwayomiPageLoader(
         chapter.chapter.read = result.chapter.user.isRead
         chapter.chapter.bookmark = result.chapter.user.isBookmarked
         pages = result.pages.mapIndexed { index, url -> ReaderPage(index, imageUrl = url) }
-        if (preferences.aggressivePageLoading().get()) pages.forEach { page -> scope.launch { load(page) } }
+        if (preferences.aggressivePageLoading.get()) pages.forEach { page -> scope.launch { load(page) } }
         return pages
     }
 
     override suspend fun loadPage(page: ReaderPage) {
         if (isLocal) return
         load(page)
-        pages.drop(page.index + 1).take(preferences.preloadSize().get().coerceIn(0, 20)).forEach { next -> scope.launch { load(next) } }
+        pages.drop(page.index + 1).take(preferences.preloadSize.get().coerceIn(0, 20)).forEach { next -> scope.launch { load(next) } }
     }
 
     private suspend fun load(page: ReaderPage) {

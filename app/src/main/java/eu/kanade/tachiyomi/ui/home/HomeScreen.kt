@@ -49,6 +49,7 @@ import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.libraryUpdateError.LibraryUpdateErrorScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.more.MoreTab
+import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
@@ -106,7 +107,7 @@ object HomeScreen : Screen() {
         // SY -->
         val scope = rememberCoroutineScope()
         val alwaysShowLabel by remember {
-            Injekt.get<UiPreferences>().bottomBarLabels().asState(scope)
+            Injekt.get<UiPreferences>().bottomBarLabels.asState(scope)
         }
         // SY <--
 
@@ -211,6 +212,8 @@ object HomeScreen : Screen() {
                                 // KMK -->
                             } else if (it.toLibraryUpdateErrors) {
                                 navigator.push(LibraryUpdateErrorScreen())
+                            } else if (it.toMangadexSettings) {
+                                navigator.push(SettingsScreen(SettingsScreen.Destination.Mangadex))
                                 // KMK <--
                             }
                         }
@@ -295,8 +298,8 @@ object HomeScreen : Screen() {
                         val count by produceState(initialValue = 0) {
                             val pref = Injekt.get<LibraryPreferences>()
                             combine(
-                                pref.newShowUpdatesCount().changes(),
-                                pref.newUpdatesCount().changes(),
+                                pref.newShowUpdatesCount.changes(),
+                                pref.newUpdatesCount.changes(),
                             ) { show, count -> if (show) count else 0 }
                                 .collectLatest { value = it }
                         }
@@ -316,7 +319,7 @@ object HomeScreen : Screen() {
                     }
                     BrowseTab::class.isInstance(tab) -> {
                         val count by produceState(initialValue = 0) {
-                            Injekt.get<SourcePreferences>().extensionUpdatesCount().changes()
+                            Injekt.get<SourcePreferences>().extensionUpdatesCount.changes()
                                 .collectLatest { value = it }
                         }
                         if (count > 0) {
@@ -364,6 +367,7 @@ object HomeScreen : Screen() {
             val toDownloads: Boolean,
             // KMK -->
             val toLibraryUpdateErrors: Boolean = false,
+            val toMangadexSettings: Boolean = false,
             // KMK <--
         ) : Tab
     }

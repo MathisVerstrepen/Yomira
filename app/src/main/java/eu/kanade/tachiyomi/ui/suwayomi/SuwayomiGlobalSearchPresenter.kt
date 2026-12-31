@@ -116,7 +116,7 @@ internal class SuwayomiGlobalSearchModel(private val sessionId: String, initialQ
         mutableState.update { it.copy(confirmation = null) }
     }
     fun toggleResults() {
-        prefs.globalSearchFilterState().set(!prefs.globalSearchFilterState().get())
+        prefs.globalSearchFilterState.set(!prefs.globalSearchFilterState.get())
     }
     fun favorite() = screenModelScope.launch(Dispatchers.IO) {
         val chosen = state.value
@@ -170,7 +170,7 @@ internal fun SuwayomiGlobalSearchPresenter(initialQuery: String) {
     val model = navigator.lastItem.rememberScreenModel { SuwayomiGlobalSearchModel(session.id, initialQuery) }
     val state by model.state.collectAsState()
     val prefs = remember { Injekt.get<SourcePreferences>() }
-    val onlyResults by prefs.globalSearchFilterState().changes().collectAsState(prefs.globalSearchFilterState().get())
+    val onlyResults by prefs.globalSearchFilterState.changes().collectAsState(prefs.globalSearchFilterState.get())
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.error) { state.error?.let { snackbar.showSnackbar(context.stringResource(failureResource(it))) } }

@@ -13,7 +13,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.NetworkState
 import eu.kanade.tachiyomi.util.system.activeNetworkState
@@ -27,6 +26,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import tachiyomi.domain.download.service.DownloadPreferences
+import tachiyomi.i18n.R
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -44,8 +44,8 @@ class DownloadJob(private val context: Context, workerParams: WorkerParameters) 
             setContentTitle(applicationContext.getString(R.string.download_notifier_downloader_title))
             setSmallIcon(android.R.drawable.stat_sys_download)
             // KMK -->
-            setColor(ContextCompat.getColor(applicationContext, R.color.yomira_accent))
-            setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.yomira))
+            setColor(ContextCompat.getColor(applicationContext, eu.kanade.tachiyomi.R.color.yomira_accent))
+            setLargeIcon(BitmapFactory.decodeResource(context.resources, eu.kanade.tachiyomi.R.drawable.yomira))
             // KMK <--
         }.build()
         return ForegroundInfo(
@@ -62,7 +62,7 @@ class DownloadJob(private val context: Context, workerParams: WorkerParameters) 
     override suspend fun doWork(): Result {
         var networkCheck = checkNetworkState(
             applicationContext.activeNetworkState(),
-            downloadPreferences.downloadOnlyOverWifi().get(),
+            downloadPreferences.downloadOnlyOverWifi.get(),
         )
         var active = networkCheck && downloadManager.downloaderStart()
 
@@ -75,7 +75,7 @@ class DownloadJob(private val context: Context, workerParams: WorkerParameters) 
         coroutineScope {
             combineTransform(
                 applicationContext.networkStateFlow(),
-                downloadPreferences.downloadOnlyOverWifi().changes(),
+                downloadPreferences.downloadOnlyOverWifi.changes(),
                 transform = { a, b -> emit(checkNetworkState(a, b)) },
             )
                 .onEach { networkCheck = it }

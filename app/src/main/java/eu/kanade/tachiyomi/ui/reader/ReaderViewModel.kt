@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.data.suwayomi.SuwayomiMode
 import eu.kanade.tachiyomi.data.suwayomi.SuwayomiReader
 import eu.kanade.tachiyomi.data.suwayomi.canonicalServerPage
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
+import eu.kanade.tachiyomi.source.isNsfw
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.MetadataSource
@@ -320,11 +321,11 @@ class ReaderViewModel @JvmOverloads constructor(
             ?: error("Requested chapter of id $chapterId not found in chapter list")
 
         val chaptersForReader = when {
-            (readerPreferences.skipRead().get() || readerPreferences.skipFiltered().get()) -> {
+            (readerPreferences.skipRead.get() || readerPreferences.skipFiltered.get()) -> {
                 val filteredChapters = chapters.filterNot {
                     when {
-                        readerPreferences.skipRead().get() && it.read -> true
-                        readerPreferences.skipFiltered().get() -> {
+                        readerPreferences.skipRead.get() && it.read -> true
+                        readerPreferences.skipFiltered.get() -> {
                             (manga.unreadFilterRaw == Manga.CHAPTER_SHOW_READ && !it.read) ||
                                 (manga.unreadFilterRaw == Manga.CHAPTER_SHOW_UNREAD && it.read) ||
                                 // SY -->
@@ -359,7 +360,7 @@ class ReaderViewModel @JvmOverloads constructor(
             .sortedWith(getChapterSort(manga, sortDescending = false))
             // KMK <--
             .run {
-                if (readerPreferences.skipDupe().get()) {
+                if (readerPreferences.skipDupe.get()) {
                     removeDuplicates(selectedChapter)
                 } else {
                     this
@@ -367,7 +368,7 @@ class ReaderViewModel @JvmOverloads constructor(
             }
             .run {
                 // KMK -->
-                if (manga.source != SuwayomiMode.SOURCE_ID && basePreferences.downloadedOnly().get()) {
+                if (manga.source != SuwayomiMode.SOURCE_ID && basePreferences.downloadedOnly.get()) {
                     // KMK <--
                     filterDownloaded(manga, mangaMap)
                 } else {
@@ -378,8 +379,28 @@ class ReaderViewModel @JvmOverloads constructor(
             .map(::ReaderChapter)
     }
 
-    val incognitoMode: Boolean by lazy { getIncognitoState.await(manga?.source) }
-    private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading().get()
+    // KMK -->
+    /**
+     * Whether the global or the manga's per-extension incognito mode is on. Set in [init] once the manga and its
+     * source are known, so a merged entry can check its child sources.
+     */
+    @Volatile
+    var incognitoMode: Boolean = getIncognitoState.await(null)
+        private set
+    // KMK <--
+
+    // KMK -->
+    /** For Discord Rich Presence: the manga's id and whether its source is NSFW, see [isNsfw]. */
+    @Volatile
+    private var discordNsfw: Pair<Long, Boolean>? = null
+
+    /**
+     * Whether Discord Rich Presence must hide [mangaId]. Worked out when the manga is loaded, because [isNsfw] can
+     * wait on the database and the reader builds its Discord data on the main thread. True until it's known.
+     */
+    fun isNsfwForDiscord(mangaId: Long): Boolean = discordNsfw?.takeIf { it.first == mangaId }?.second ?: true
+    // KMK <--
+    private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
     init {
         // To save state
@@ -408,10 +429,10 @@ class ReaderViewModel @JvmOverloads constructor(
                 val parsed = text.toDoubleOrNull()
 
                 if (parsed == null || parsed <= 0 || parsed > 9999) {
-                    readerPreferences.autoscrollInterval().set(-1f)
+                    readerPreferences.autoscrollInterval.set(-1f)
                     mutableState.update { it.copy(isAutoScrollEnabled = false) }
                 } else {
-                    readerPreferences.autoscrollInterval().set(parsed.toFloat())
+                    readerPreferences.autoscrollInterval.set(parsed.toFloat())
                     mutableState.update { it.copy(isAutoScrollEnabled = true) }
                 }
             }
@@ -495,9 +516,14 @@ class ReaderViewModel @JvmOverloads constructor(
                     } else {
                         null
                     }
-                    val relativeTime = uiPreferences.relativeTime().get()
-                    val autoScrollFreq = readerPreferences.autoscrollInterval().get()
+                    val relativeTime = uiPreferences.relativeTime.get()
+                    val autoScrollFreq = readerPreferences.autoscrollInterval.get()
                     // SY <--
+                    // KMK -->
+                    // Before the manga is published, so the reader never pairs it with another manga's flag
+                    discordNsfw = manga.id to source.isNsfw(manga.id)
+                    incognitoMode = getIncognitoState.await(manga.source, manga.id)
+                    // KMK <--
                     mutableState.update {
                         it.copy(
                             manga = manga,
@@ -578,7 +604,7 @@ class ReaderViewModel @JvmOverloads constructor(
                 manga = mangaList[it.chapter.manga_id] ?: manga,
                 // KMK <--
                 isCurrent = it.chapter.id == currentChapter?.chapter?.id,
-                dateFormat = UiPreferences.dateFormat(uiPreferences.dateFormat().get()),
+                dateFormat = UiPreferences.dateFormat(uiPreferences.dateFormat.get()),
             )
         }
     }
@@ -790,7 +816,7 @@ class ReaderViewModel @JvmOverloads constructor(
             if (!isNextChapterDownloaded) return@launchIO
 
             val chaptersToDownload = getNextChapters.await(manga.id, nextChapter.id!!).run {
-                if (readerPreferences.skipDupe().get()) {
+                if (readerPreferences.skipDupe.get()) {
                     removeDuplicates(nextChapter.toDomainChapter()!!)
                 } else {
                     this
@@ -828,7 +854,7 @@ class ReaderViewModel @JvmOverloads constructor(
      * @param currentChapter current chapter, which is going to be marked as read.
      */
     private fun deleteChapterIfNeeded(currentChapter: ReaderChapter) {
-        val removeAfterReadSlots = downloadPreferences.removeAfterReadSlots().get()
+        val removeAfterReadSlots = downloadPreferences.removeAfterReadSlots.get()
         if (removeAfterReadSlots == -1) return
 
         // Determine which chapter should be deleted and enqueue
@@ -854,7 +880,7 @@ class ReaderViewModel @JvmOverloads constructor(
      * based on the `removeAfterReadSlots` offset while the user is reading sequentially.
      */
     private fun deleteDupChapterIfNeeded(chapterToDelete: ReaderChapter) {
-        val removeAfterReadSlots = downloadPreferences.removeAfterReadSlots().get()
+        val removeAfterReadSlots = downloadPreferences.removeAfterReadSlots.get()
         if (removeAfterReadSlots != 0) return
         enqueueDeleteReadChapters(chapterToDelete)
     }
@@ -879,7 +905,7 @@ class ReaderViewModel @JvmOverloads constructor(
             mutableState.update { it.copy(currentPage = canonicalPage + 1) }
             readerChapter.requestedPage = canonicalPage
             chapterPageIndex = canonicalPage
-            if (!basePreferences.incognitoMode().get() && page.status !is Page.State.Error) {
+            if (!basePreferences.incognitoMode.get() && page.status !is Page.State.Error) {
                 readerChapter.chapter.last_page_read = canonicalPage
                 if (canonicalPage == count - 1) readerChapter.chapter.read = true
                 try {
@@ -955,7 +981,7 @@ class ReaderViewModel @JvmOverloads constructor(
         updateTrackChapterRead(readerChapter)
         deleteChapterIfNeeded(readerChapter)
 
-        val markDuplicateAsRead = libraryPreferences.markDuplicateReadChapterAsRead().get()
+        val markDuplicateAsRead = libraryPreferences.markDuplicateReadChapterAsRead.get()
             .contains(LibraryPreferences.MARK_DUPLICATE_CHAPTER_READ_EXISTING)
         if (!markDuplicateAsRead) return
 
@@ -997,9 +1023,9 @@ class ReaderViewModel @JvmOverloads constructor(
             val chapterId = readerChapter.chapter.id!!
             val endTime = Date()
             val sessionReadDuration = chapterReadStartTime?.let { endTime.time - it } ?: 0
+            chapterReadStartTime = null
 
             upsertHistory.await(HistoryUpdate(chapterId, endTime, sessionReadDuration))
-            chapterReadStartTime = null
         }
     }
 
@@ -1040,7 +1066,11 @@ class ReaderViewModel @JvmOverloads constructor(
 
         return try {
             source.getChapterUrl(sChapter)
-        } catch (e: Exception) {
+            // KMK -->
+            // Throwable, not Exception: an Error from the extension (TODO(), a class missing from the app) would crash
+            // the reader when sharing the chapter or opening it in WebView
+        } catch (e: Throwable) {
+            // KMK <--
             logcat(LogPriority.ERROR, e)
             null
         }
@@ -1057,7 +1087,7 @@ class ReaderViewModel @JvmOverloads constructor(
         viewModelScope.launchNonCancellable {
             // KMK -->
             if (cloudReader != null) {
-                if (!basePreferences.incognitoMode().get()) cloudReader!!.bookmark(chapter.id!!, bookmarked)
+                if (!basePreferences.incognitoMode.get()) cloudReader!!.bookmark(chapter.id!!, bookmarked)
                 return@launchNonCancellable
             }
             // KMK <--
@@ -1083,7 +1113,7 @@ class ReaderViewModel @JvmOverloads constructor(
         viewModelScope.launchNonCancellable {
             // KMK -->
             if (cloudReader != null) {
-                if (!basePreferences.incognitoMode().get()) cloudReader!!.bookmark(chapterId, bookmarked)
+                if (!basePreferences.incognitoMode.get()) cloudReader!!.bookmark(chapterId, bookmarked)
                 return@launchNonCancellable
             }
             // KMK <--
@@ -1101,12 +1131,12 @@ class ReaderViewModel @JvmOverloads constructor(
      * Returns the viewer position used by this manga or the default one.
      */
     fun getMangaReadingMode(resolveDefault: Boolean = true): Int {
-        val default = readerPreferences.defaultReadingMode().get()
+        val default = readerPreferences.defaultReadingMode.get()
         val manga = manga ?: return default
         val readingMode = ReadingMode.fromPreference(manga.readingMode.toInt())
         // SY -->
         return when {
-            resolveDefault && readingMode == ReadingMode.DEFAULT && readerPreferences.useAutoWebtoon().get() -> {
+            resolveDefault && readingMode == ReadingMode.DEFAULT && readerPreferences.useAutoWebtoon.get() -> {
                 manga.defaultReaderType(manga.mangaType(sourceName = sourceManager.get(manga.source)?.name))
                     ?: default
             }
@@ -1160,7 +1190,7 @@ class ReaderViewModel @JvmOverloads constructor(
      * Returns the orientation type used by this manga or the default one.
      */
     fun getMangaOrientation(resolveDefault: Boolean = true): Int {
-        val default = readerPreferences.defaultOrientationType().get()
+        val default = readerPreferences.defaultOrientationType.get()
         val orientation = ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt())
         return when {
             resolveDefault && orientation == ReaderOrientation.DEFAULT -> default
@@ -1207,11 +1237,11 @@ class ReaderViewModel @JvmOverloads constructor(
         val isPagerType = ReadingMode.isPagerType(readingMode)
         val isWebtoon = ReadingMode.WEBTOON.flagValue == readingMode
         return if (isPagerType) {
-            readerPreferences.cropBorders().toggle()
+            readerPreferences.cropBorders.toggle()
         } else if (isWebtoon) {
-            readerPreferences.cropBordersWebtoon().toggle()
+            readerPreferences.cropBordersWebtoon.toggle()
         } else {
-            readerPreferences.cropBordersContinuousVertical().toggle()
+            readerPreferences.cropBordersContinuousVertical.toggle()
         }
     }
     // SY <--
@@ -1327,8 +1357,10 @@ class ReaderViewModel @JvmOverloads constructor(
         val filename = generateFilename(manga, page)
 
         // Pictures directory.
-        val relativePath = if (readerPreferences.folderPerManga().get()) {
-            DiskUtil.buildValidFilename(manga.title)
+        val relativePath = if (readerPreferences.folderPerManga.get()) {
+            DiskUtil.buildValidFilename(
+                manga.title,
+            )
         } else {
             ""
         }
@@ -1548,7 +1580,7 @@ class ReaderViewModel @JvmOverloads constructor(
      */
     private fun updateTrackChapterRead(readerChapter: ReaderChapter) {
         if (incognitoMode) return
-        if (!trackPreferences.autoUpdateTrack().get()) return
+        if (!trackPreferences.autoUpdateTrack.get()) return
 
         val manga = manga ?: return
         val context = Injekt.get<Application>()
