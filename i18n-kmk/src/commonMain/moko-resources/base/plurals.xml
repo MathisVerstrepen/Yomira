@@ -20,4 +20,29 @@
         <item quantity="one">%1$d chapter</item>
         <item quantity="other">%1$d chapters</item>
     </plurals>
+    <!-- KMK Suwayomi search grouped by title -->
+    <plurals name="suwayomi_search_titles">
+        <item quantity="one">%1$d title</item>
+        <item quantity="other">%1$d titles</item>
+    </plurals>
+    <plurals name="suwayomi_search_sources">
+        <item quantity="one">%1$d source</item>
+        <item quantity="other">%1$d sources</item>
+    </plurals>
+    <plurals name="suwayomi_search_more_sources">
+        <item quantity="one">Show %1$d more source</item>
+        <item quantity="other">Show %1$d more sources</item>
+    </plurals>
+    <plurals name="suwayomi_search_pending_others">
+        <item quantity="one">Searching %1$s and %2$d other</item>
+        <item quantity="other">Searching %1$s and %2$d others</item>
+    </plurals>
+    <plurals name="suwayomi_search_failed_sources">
+        <item quantity="one">%1$d source could not be searched</item>
+        <item quantity="other">%1$d sources could not be searched</item>
+    </plurals>
+    <plurals name="suwayomi_search_sources_empty">
+        <item quantity="one">%1$d source without results</item>
+        <item quantity="other">%1$d sources without results</item>
+    </plurals>
 </resources>
